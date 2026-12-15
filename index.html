@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c31432'/%3E%3Cpath d='M18 34l9 9 20-23' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>习概 · 画重点</title>
+<link rel="stylesheet" href="style.css">
+<script>
+(function () {
+  try {
+    var h = location.hash || '';
+    if (h.indexOf('#synccfg=') !== 0) return;
+    sessionStorage.setItem('xigai.synccfg.pending', h.slice('#synccfg='.length));
+    history.replaceState(null, '', location.pathname + location.search);
+  } catch (e) {}
+})();
+</script>
+<style>
+#gate{position:fixed;inset:0;z-index:200;background:#fbfaf7;display:flex;align-items:center;justify-content:center;padding:24px}
+#gate[hidden]{display:none!important}
+.gate-card{width:min(420px,100%)}
+.gate-card h1{margin:0 0 8px;font-size:22px;letter-spacing:.06em}
+.gate-card p{margin:0;color:#4a4c55;font-size:14px;line-height:1.6}
+#gatePass{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px;margin:14px 0 10px;border:1px solid #e2dfd6;border-radius:6px}
+.gate-remember{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 12px}
+.gate-card button{width:100%;min-height:44px;border:0;border-radius:6px;background:#c31432;color:#fff;font:inherit;font-size:15px;cursor:pointer}
+#gateErr{min-height:1.4em;margin:10px 0 0;color:#c31432;font-size:14px}
+</style>
+</head>
+<body>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <form id="gateForm" class="gate-card">
+    <h1 id="gateTitle">习概 · 画重点</h1>
+    <p>输入访问口令后进入刷题。口令只在这台浏览器里解开题库，不会上传。</p>
+    <input id="gatePass" type="password" autocomplete="current-password" placeholder="访问口令" aria-label="访问口令">
+    <label class="gate-remember"><input id="gateRemember" type="checkbox"> 本机记住口令</label>
+    <button type="submit">进入</button>
+    <p id="gateErr" role="alert"></p>
+  </form>
+</div>
+
+
+<header class="top">
+  <button id="railBtn" class="rail-btn" type="button" aria-controls="rail" aria-expanded="false">☰ 目录</button>
+  <div class="brand">
+    <span class="dot"></span>
+    <h1>习概 · 画重点</h1>
+    <span class="sub">六源交叉 · 1575 个考点</span>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="搜考点 / 关键词，如：最本质的特征" autocomplete="off">
+    <div class="seg" id="tierSeg">
+      <button data-t="S" class="on">只看 S</button>
+      <button data-t="SA">S + A</button>
+      <button data-t="SAB">S + A + B</button>
+      <button data-t="all">全部</button>
+    </div>
+    <div class="seg" id="memoSeg">
+      <button id="memo" title="荧光笔处盖上，点一下揭开">默写</button>
+    </div>
+    <div id="prog" title="点每条考点右边的「背」标记已背，存在本机"></div>
+    <button id="syncBtn" class="sync-btn" type="button" title="GitHub 私有 Gist 双向云同步">☁ 未配云</button>
+  </div>
+</header>
+<div id="railShade" class="rail-shade" aria-hidden="true"></div>
+
+<div class="wrap">
+  <nav class="rail" id="rail"></nav>
+  <main id="main"></main>
+</div>
+
+<footer class="foot">
+  <span>课本原句为唯一裁判 · 四档＝六源命中强度，不等于考试概率</span>
+  <span id="buildInfo"></span>
+</footer>
+
+<div id="syncModal" class="sync-modal" role="dialog" aria-modal="true" aria-labelledby="syncTitle" hidden>
+  <div class="sync-card">
+    <div class="sync-head"><h2 id="syncTitle">☁ 云同步</h2><button id="syncClose" type="button" aria-label="关闭">×</button></div>
+    <p id="syncHelp" class="sync-help">进度保存在你自己的 GitHub 私有 Gist。首次使用只需填入仅含 gist 权限的 Token，Gist ID 留空点保存即可自动创建；多台设备请用下方配对功能或填同一 Gist ID。</p>
+    <label class="sync-label" for="syncGist">Gist ID（首次使用可留空，保存时自动为你新建）</label>
+    <input id="syncGist" class="sync-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="首次使用留空即可自动新建私有 Gist">
+    <label class="sync-label" for="syncToken">GitHub Token（仅需 gist 权限）</label>
+    <input id="syncToken" class="sync-input" type="password" autocomplete="off" spellcheck="false">
+    <a class="sync-token-link" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=xigai-sync" target="_blank" rel="noopener noreferrer">去申请仅含 gist 权限 Token ↗</a>
+    <div class="sync-actions">
+      <button id="syncSave" class="sync-primary" type="button">保存并双向同步</button>
+      <button id="syncDisconnect" type="button">断开/清除本机 Token</button>
+    </div>
+    <section class="sync-section">
+      <h3>手机快速配对</h3>
+      <p class="sync-help">在电脑生成配置串，发到手机后粘贴；也可使用一键配对链接。配对后链接中的凭据会立即从地址栏和历史记录移除。</p>
+      <div class="sync-actions">
+        <button id="syncCopyCfg" type="button">复制手机配对配置串</button>
+        <button id="syncCopyLink" type="button">复制手机一键配对链接</button>
+      </div>
+      <label class="sync-label" for="syncPair">粘贴 xigai-cfg: 配置串</label>
+      <div class="sync-paste"><input id="syncPair" class="sync-input" type="text" autocomplete="off" spellcheck="false"><button id="syncPairApply" type="button">配对并同步</button></div>
+      <textarea id="syncPairOut" class="sync-pair-out" rows="2" readonly hidden aria-label="配对配置，请手动复制"></textarea>
+    </section>
+    <section class="sync-section">
+      <h3>本地 JSON 兜底</h3>
+      <div class="sync-actions">
+        <button id="syncExport" type="button">导出进度 JSON 文件</button>
+        <button id="syncImport" type="button">导入并合并 JSON 文件</button>
+        <input id="syncFile" type="file" accept="application/json,.json" hidden>
+      </div>
+    </section>
+    <p id="syncMessage" class="sync-message" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<script src="data/bundle.enc.js"></script>
+<script>
+(function () {
+  var errEl = document.getElementById('gateErr');
+  var passEl = document.getElementById('gatePass');
+  var rememberEl = document.getElementById('gateRemember');
+  var form = document.getElementById('gateForm');
+  var busy = false;
+  function b64ToBytes(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length), i;
+    for (i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error('load')); };
+      document.body.appendChild(s);
+    });
+  }
+  async function decrypt(pass) {
+    var bundle = window.ENC_BUNDLE;
+    if (!bundle || !window.crypto || !crypto.subtle) throw new Error('no-crypto');
+    var km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    var key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: b64ToBytes(bundle.salt), iterations: bundle.iter || 100000, hash: 'SHA-256' },
+      km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    var buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(bundle.iv) }, key, b64ToBytes(bundle.ct));
+    return new TextDecoder().decode(buf);
+  }
+  async function unlock(pass, remember) {
+    if (busy) return;
+    busy = true;
+    errEl.textContent = '';
+    var code;
+    try { code = await decrypt(pass); }
+    catch (e) {
+      errEl.textContent = (e && e.message === 'no-crypto') ? '请用 http://localhost 或 https 打开后再输入口令' : '口令错误';
+      busy = false;
+      return;
+    }
+    try {
+      var s = document.createElement('script');
+      s.textContent = code;
+      document.body.appendChild(s);
+      await loadScript('sync.js');
+      await loadScript('app.js');
+      if (window.XigaiSync && window.XigaiSync.boot) window.XigaiSync.boot();
+      if (remember) localStorage.setItem('xigai.gate.pass', pass);
+      else localStorage.removeItem('xigai.gate.pass');
+      document.getElementById('gate').hidden = true;
+    } catch (e) {
+      errEl.textContent = '题库已解开，但页面脚本没有载入';
+      busy = false;
+    }
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    unlock(passEl.value, rememberEl.checked);
+  });
+  try {
+    var saved = localStorage.getItem('xigai.gate.pass');
+    if (saved) { passEl.value = saved; rememberEl.checked = true; unlock(saved, true); }
+  } catch (e) {}
+  passEl.focus();
+})();
+</script>
+</body>
+</html>
